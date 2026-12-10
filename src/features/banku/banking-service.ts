@@ -1,5 +1,6 @@
 import { accounts, transactions, referenceDate, sampleStart, type Account, type Transaction } from './demo-data';
 export const money = (value: number | null) => value === null ? 'Não informado' : `US$ ${new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)}`;
+export const transactionMoney = (amount: number) => `${amount < 0 ? '−' : ''}${money(Math.abs(amount))}`;
 export const dateLabel = (date: string) => date.split('-').reverse().join('/');
 export type Filters = { accountId: string; start: string; end: string };
 export const defaultFilters: Filters = { accountId: 'all', start: sampleStart, end: referenceDate };

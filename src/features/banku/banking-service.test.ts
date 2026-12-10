@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { accounts, transactions } from './demo-data';
-import { balanceTotals, buildAnswer, calculate, money } from './banking-service';
+import { balanceTotals, buildAnswer, calculate, money, transactionMoney } from './banking-service';
 describe('Banku financial rules', () => {
   it('keeps the requested four account balances', () => { expect(accounts.map(a => [a.current, a.available])).toEqual([[110, 100], [210, 200], [410, null], [5020, 4980]]); });
   it('formats USD without converting to BRL', () => { expect(money(110)).toBe('US$ 110,00'); });
+  it('displays Plaid outgoing amounts as positive without a minus sign', () => { expect(transactionMoney(15.5)).toBe('US$ 15,50'); });
+  it('displays Plaid incoming amounts with a minus sign', () => { expect(transactionMoney(-1200)).toBe('−US$ 1.200,00'); });
   it('shows missing fields as Não informado', () => { expect(money(null)).toBe('Não informado'); });
   it('separates available cash from debt and credit', () => { expect(balanceTotals(accounts)).toEqual({ available: 300, debt: 5430, credit: 4980 }); });
   it('uses positive amounts as outgoing and negative as incoming', () => { const totals = calculate(transactions); expect(totals.outgoing).toBe(358.3); expect(totals.incoming).toBe(1225); });

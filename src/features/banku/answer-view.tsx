@@ -1,5 +1,5 @@
 import { ArrowDownLeft, ArrowUpRight, ArrowLeftRight } from 'lucide-react';
-import { balanceTotals, dateLabel, money, type Answer } from './banking-service';
+import { balanceTotals, dateLabel, money, transactionMoney, type Answer } from './banking-service';
 import { accounts, type Account, type Transaction } from './demo-data';
 export function AccountList({ rows, balances = true }: { rows: Account[]; balances?: boolean }) {
   return <div className="account-list">{rows.map(account => <article className="account-item" key={account.id}>
@@ -11,7 +11,7 @@ export function TransactionList({ rows }: { rows: Transaction[] }) {
   return rows.length ? <div className="transaction-list">{rows.map(row => <div className="transaction-row" key={row.id}>
     <div className="transaction-symbol">{row.transfer ? <ArrowLeftRight size={15} /> : row.amount < 0 ? <ArrowDownLeft size={15} /> : <ArrowUpRight size={15} />}</div>
     <div><div className="transaction-description">{row.description}</div><div className="transaction-details">{dateLabel(row.date)} · {row.category ?? 'Não informado'}<br />{accounts.find(account => account.id === row.accountId)?.name ?? 'Não informado'}</div></div>
-    <div className={`transaction-amount ${row.amount < 0 ? 'incoming' : ''}`}>{row.amount < 0 ? '+' : '−'} {money(Math.abs(row.amount))}<div className={row.pending ? 'pending-label' : 'transaction-details'}>{row.pending ? 'Pendente' : row.amount < 0 ? 'Entrada confirmada' : 'Saída confirmada'}</div></div>
+    <div className={`transaction-amount ${row.amount < 0 ? 'incoming' : ''}`}>{transactionMoney(row.amount)}<div className={row.pending ? 'pending-label' : 'transaction-details'}>{row.pending ? 'Pendente' : row.amount < 0 ? 'Entrada confirmada' : 'Saída confirmada'}</div></div>
   </div>)}</div> : <p className="empty-answer">Nenhuma transação disponível para esta consulta.</p>;
 }
 export function AnswerView({ answer }: { answer: Answer }) {

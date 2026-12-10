@@ -16,6 +16,9 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        sidebar: "w-full justify-start rounded-md px-3 text-sidebar-foreground hover:bg-sidebar-active",
+        sidebarActive: "w-full justify-start rounded-md px-3 bg-sidebar-active text-sidebar-foreground hover:bg-sidebar-active",
+        suggestion: "h-auto min-h-16 w-full justify-start whitespace-normal border border-border bg-card px-4 py-4 text-left text-xs font-medium text-foreground hover:border-primary/40 hover:bg-secondary/40",
       },
       size: {
         default: "h-9 px-4 py-2",

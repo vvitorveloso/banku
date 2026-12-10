@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { accounts, transactions } from './demo-data';
+import { balanceTotals, buildAnswer, calculate, money } from './banking-service';
+describe('Banku financial rules', () => {
+  it('keeps the requested four account balances', () => { expect(accounts.map(a => [a.current, a.available])).toEqual([[110, 100], [210, 200], [410, null], [5020, 4980]]); });
+  it('formats USD without converting to BRL', () => { expect(money(110)).toBe('US$ 110,00'); });
+  it('shows missing fields as Não informado', () => { expect(money(null)).toBe('Não informado'); });
+  it('separates available cash from debt and credit', () => { expect(balanceTotals(accounts)).toEqual({ available: 300, debt: 5430, credit: 4980 }); });
+  it('uses positive amounts as outgoing and negative as incoming', () => { const totals = calculate(transactions); expect(totals.outgoing).toBe(358.3); expect(totals.incoming).toBe(1225); });
+  it('excludes pending transactions from confirmed totals', () => { const totals = calculate(transactions); expect(totals.pendingOutgoing).toBe(12.9); expect(totals.spending).toBe(258.3); });
+  it('does not count transfers as consumption', () => { const totals = calculate(transactions); expect(totals.transfers).toBe(100); expect(totals.spending).toBe(258.3); });
+  it('returns the five most recent rows from records', () => { expect(buildAnswer('Ver minhas últimas transações').transactions.map(t => t.id)).toEqual(['t1', 't2', 't3', 't4', 't5']); });
+  it('calculates food only from the same sample', () => { const answer = buildAnswer('Quanto gastei com alimentação?'); expect(answer.text).toContain('US$ 85,40'); expect(answer.text).toContain('US$ 12,90'); });
+  it('filters by period and named account', () => { const answer = buildAnswer('transações Plaid Credit Card de 01/12/2026 a 10/12/2026'); expect(answer.transactions.map(t => t.id)).toEqual(['t5']); expect(answer.analyzed).toBe(1); });
+  it('reports the analyzed period and actual number of records', () => { const answer = buildAnswer('Resumir minhas movimentações'); expect(answer.filters.start).toBe('2026-09-11'); expect(answer.filters.end).toBe('2026-12-10'); expect(answer.analyzed).toBe(10); });
+  it('explains unsupported questions instead of inventing results', () => { expect(buildAnswer('Qual será minha renda amanhã?').kind).toBe('unsupported'); });
+  it('does not support banking write operations', () => { expect(buildAnswer('transferir 100').kind).toBe('unsupported'); });
+  it('returns no records outside the sample', () => { expect(buildAnswer('transações 01/01/2025 a 31/01/2025').transactions).toEqual([]); });
+  it('rejects an invalid date', () => { expect(buildAnswer('transações 31/02/2026').kind).toBe('unsupported'); });
+});

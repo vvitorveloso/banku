@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the financial sample and calculations in `src/features/banku`, behind the `BankingService` interface; replacing the demo adapter must not require rewriting the conversation UI.
+- The first-stage chat is browser-only and stores conversation history in React state for the current page session; no credentials, API connections, or server-side integrations are part of this stage.
+- Keep the financial response renderer separate from the route, and validate all amount, sign, pending, transfer, and filtering rules with focused service tests.
